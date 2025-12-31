@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Stamp App</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for Digital Look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Digital Stamp</h1>
+            <p>画像にデジタル時計風の日時を刻印します</p>
+        </header>
+
+        <main>
+            <div class="controls">
+                <div class="file-input-wrapper">
+                    <label for="imageUpload" class="custom-file-upload">
+                        Choose Image
+                    </label>
+                    <input type="file" id="imageUpload" accept="image/*">
+                </div>
+
+                <div class="settings">
+                    <label for="timestampInput">Date & Time:</label>
+                    <input type="datetime-local" id="timestampInput">
+                    <button id="resetTimeBtn">Current Time</button>
+                </div>
+
+                <div class="download-section">
+                    <button id="downloadBtn" disabled>Download Image</button>
+                </div>
+            </div>
+
+            <div class="preview-area">
+                <canvas id="helperCanvas" style="display: none;"></canvas>
+                <div id="previewContainer">
+                    <img id="previewImage" alt="Preview">
+                    <div id="overlayText"></div> <!-- For live preview overlay if needed, usually we draw on canvas -->
+                </div>
+                <p id="placeholderText">画像をアップロードしてください</p>
+            </div>
+        </main>
+
+        <footer>
+            <small>&copy; 2025 Digital Stamp App</small>
+        </footer>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
