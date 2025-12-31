@@ -1,6 +1,7 @@
 const imageInput = document.getElementById('imageUpload');
 const timestampInput = document.getElementById('timestampInput');
 const resetTimeBtn = document.getElementById('resetTimeBtn');
+const exifTimeBtn = document.getElementById('exifTimeBtn');
 const downloadBtn = document.getElementById('downloadBtn');
 const previewImage = document.getElementById('previewImage');
 const previewContainer = document.getElementById('previewContainer');
@@ -9,19 +10,23 @@ const canvas = document.getElementById('helperCanvas');
 const ctx = canvas.getContext('2d');
 
 let currentImage = null; // Store the loaded Image object
+let currentFile = null; // Store the raw file object for Exif reading
 
 // Initialize default time
 function setNow() {
     const now = new Date();
-    // datetime-local expects YYYY-MM-DDTHH:mm
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
+    updateInputTime(now);
+    return now;
+}
+
+function updateInputTime(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
     const isoString = `${year}-${month}-${day}T${hours}:${minutes}`;
     timestampInput.value = isoString;
-    return now;
 }
 
 setNow(); // Set initially
@@ -33,17 +38,21 @@ resetTimeBtn.addEventListener('click', () => {
     setNow();
     updatePreview();
 });
+exifTimeBtn.addEventListener('click', handleExifDetection);
 downloadBtn.addEventListener('click', downloadImage);
 
 function handleImageUpload(e) {
     const file = e.target.files[0];
     if (!file) return;
+    currentFile = file;
 
     const reader = new FileReader();
     reader.onload = function (event) {
         const img = new Image();
         img.onload = function () {
             currentImage = img;
+
+            // Try auto-detect immediately if user prefers, currently just manual button
             updatePreview();
 
             // Show preview, hide placeholder
@@ -55,6 +64,39 @@ function handleImageUpload(e) {
     };
     reader.readAsDataURL(file);
 }
+
+function handleExifDetection() {
+    if (!currentFile) {
+        alert("画像をアップロードしてください。");
+        return;
+    }
+
+    // Using exif-js global 'EXIF'
+    if (typeof EXIF === 'undefined') {
+        alert("Exifライブラリが読み込まれていません。");
+        return;
+    }
+
+    EXIF.getData(currentFile, function () {
+        const dateTaken = EXIF.getTag(this, "DateTimeOriginal");
+        // DateTimeOriginal format: "YYYY:MM:DD HH:MM:SS"
+
+        if (dateTaken) {
+            // Convert "YYYY:MM:DD HH:MM:SS" to "YYYY-MM-DDTHH:MM" for input
+            const [datePart, timePart] = dateTaken.split(' ');
+            const [y, m, d] = datePart.split(':');
+            const [hr, min, sec] = timePart.split(':');
+
+            const exifDate = new Date(y, m - 1, d, hr, min, sec);
+            updateInputTime(exifDate);
+            updatePreview();
+            // alert(`撮影日時を適用しました: ${y}/${m}/${d} ${hr}:${min}`);
+        } else {
+            alert("この画像にはExif情報（撮影日時）が含まれていません。");
+        }
+    });
+}
+
 
 function getFormattedTimestamp() {
     const dateVal = new Date(timestampInput.value);
